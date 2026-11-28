@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tren Urquiza · El Libertador a Federico Lacroze (Offline)</title>
+  <meta name="description" content="Horarios del Tren Urquiza entre El Libertador y Federico Lacroze, 100% offline.">
+  <meta name="theme-color" content="#007d6d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tren Urquiza">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --surface: #ffffff;
+      --surface-alt: #f8fbfa;
+      --text: #102a27;
+      --muted: #556b68;
+      --border: #d9e4e1;
+      --primary: #007d6d;
+      --primary-dark: #005c50;
+      --primary-soft: #e4f4f1;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --past-text: #8ca09d;
+      --shadow: 0 2px 10px rgba(16, 42, 39, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .clock-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .clock-time {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+    }
+
+    /* Direction switcher */
+    .dir-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .dir-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .dir-btn:hover {
+      color: var(--text);
+    }
+
+    .dir-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      box-shadow: inset 0 0 0 1px rgba(0, 125, 109, 0.25);
+    }
+
+    /* Day tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 125, 109, 0.25);
+    }
+
+    .tab-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    /* Next train card */
+    .next-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .next-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .next-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-times {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-big {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .time-arr {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-dark);
+    }
+
+    .station-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .countdown-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .countdown-pill.soon {
+      background: var(--accent-soft);
+      color: #92400e;
+    }
+
+    .upcoming-strip {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .upcoming-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .period-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      width: 136px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .toggle-label input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-header-info {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.is-past td {
+      color: var(--past-text);
+    }
+
+    tr.is-next {
+      background: var(--primary-soft);
+    }
+
+    tr.is-next td {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .dep-cell {
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag-next {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tag-holiday {
+      background: var(--accent-soft);
+      color: #92400e;
+    }
+
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .time-big { font-size: 27px; }
+      .time-arr { font-size: 18px; }
+      th, td { padding: 10px 12px; }
+      .controls { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1 id="headerTitle">Estación El Libertador → Federico Lacroze</h1>
+          <p class="subtitle">Línea Urquiza (Metrovías) · Vigencia desde el 2 de marzo de 2026</p>
+        </div>
+        <span class="badge-offline"><span class="dot"></span> 100% Offline</span>
+      </div>
+      <div class="clock-bar">
+        <span id="todayLabel">Cargando fecha...</span>
+        <span class="clock-time" id="clockTime">--:--</span>
+      </div>
+    </header>
+
+    <div class="dir-switch" role="group" aria-label="Sentido del viaje">
+      <button class="dir-btn active" id="dir-toLacroze" data-dir="toLacroze">
+        El Libertador → F. Lacroze
+      </button>
+      <button class="dir-btn" id="dir-toLemos" data-dir="toLemos">
+        F. Lacroze → El Libertador
+      </button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tipo de día">
+      <button class="tab-btn" id="tab-weekday" data-day="weekday" role="tab">
+        Lunes a viernes
+        <span class="tab-sub" id="sub-weekday">93 trenes</span>
+      </button>
+      <button class="tab-btn" id="tab-saturday" data-day="saturday" role="tab">
+        Sábados
+        <span class="tab-sub" id="sub-saturday">64 trenes</span>
+      </button>
+      <button class="tab-btn" id="tab-sunday" data-day="sunday" role="tab">
+        Domingos y feriados
+        <span class="tab-sub" id="sub-sunday">39 trenes</span>
+      </button>
+    </div>
+
+    <section class="next-card" id="nextCard" aria-live="polite">
+      <div class="next-label">
+        <span id="nextCardTitle">Próximo tren</span>
+        <span id="nextDuration">Viaje: 11 min</span>
+      </div>
+      <div class="next-main">
+        <div>
+          <div class="next-times">
+            <span class="time-big" id="nextDep">--:--</span>
+            <span class="arrow">→</span>
+            <span class="time-arr" id="nextArr">--:--</span>
+          </div>
+          <div class="station-caption" id="nextCaption">Pasa por El Libertador · Llega a F. Lacroze</div>
+        </div>
+        <div class="countdown-pill" id="nextCountdown">--</div>
+      </div>
+      <div class="upcoming-strip" id="upcomingStrip"></div>
+    </section>
+
+    <section class="controls">
+      <div class="period-group" role="group" aria-label="Franja horaria">
+        <button class="pill-btn active" data-period="all">Todos</button>
+        <button class="pill-btn" data-period="morning">Mañana</button>
+        <button class="pill-btn" data-period="afternoon">Tarde</button>
+        <button class="pill-btn" data-period="night">Noche</button>
+      </div>
+      <div class="right-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar (ej: 18)" aria-label="Filtrar por hora">
+        <label class="toggle-label">
+          <input type="checkbox" id="hidePastToggle">
+          Ocultar pasados
+        </label>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-header-info">
+        <span id="countLabel">Mostrando trenes</span>
+        <span id="tableDirLabel">Sentido: A Federico Lacroze</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th id="thDep">El Libertador</th>
+            <th id="thArr">Federico Lacroze</th>
+            <th>Duración / Notas</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        No hay trenes que coincidan con el filtro seleccionado.
+      </div>
+    </section>
+
+    <footer>
+      Datos extraídos del cuadro horario oficial de invierno 2026 (Metrovías). Guardá esta página para consultarla sin internet.
+    </footer>
+  </div>
+
+  <script>
+    const SCHEDULES = {"toLacroze":{"weekday":[{"dep":"01:38","arr":"01:49"},{"dep":"03:08","arr":"03:19"},{"dep":"04:23","arr":"04:34"},{"dep":"05:08","arr":"05:19"},{"dep":"05:23","arr":"05:34"},{"dep":"05:39","arr":"05:50"},{"dep":"05:54","arr":"06:05"},{"dep":"06:09","arr":"06:20"},{"dep":"06:19","arr":"06:30"},{"dep":"06:30","arr":"06:41"},{"dep":"06:41","arr":"06:52"},{"dep":"06:51","arr":"07:02"},{"dep":"07:01","arr":"07:12"},{"dep":"07:11","arr":"07:22"},{"dep":"07:20","arr":"07:31"},{"dep":"07:28","arr":"07:39"},{"dep":"07:38","arr":"07:49"},{"dep":"07:48","arr":"07:59"},{"dep":"07:58","arr":"08:09"},{"dep":"08:06","arr":"08:17"},{"dep":"08:14","arr":"08:25"},{"dep":"08:22","arr":"08:33"},{"dep":"08:30","arr":"08:41"},{"dep":"08:38","arr":"08:49"},{"dep":"08:46","arr":"08:57"},{"dep":"08:54","arr":"09:05"},{"dep":"09:02","arr":"09:13"},{"dep":"09:09","arr":"09:20"},{"dep":"09:19","arr":"09:30"},{"dep":"09:29","arr":"09:40"},{"dep":"09:39","arr":"09:50"},{"dep":"09:49","arr":"10:00"},{"dep":"09:59","arr":"10:10"},{"dep":"10:09","arr":"10:20"},{"dep":"10:19","arr":"10:30"},{"dep":"10:29","arr":"10:40"},{"dep":"10:39","arr":"10:50"},{"dep":"10:54","arr":"11:05"},{"dep":"11:11","arr":"11:22"},{"dep":"11:31","arr":"11:42"},{"dep":"11:47","arr":"11:58"},{"dep":"12:02","arr":"12:13"},{"dep":"12:16","arr":"12:27"},{"dep":"12:31","arr":"12:42"},{"dep":"12:47","arr":"12:58"},{"dep":"13:01","arr":"13:12"},{"dep":"13:16","arr":"13:27"},{"dep":"13:31","arr":"13:42"},{"dep":"13:47","arr":"13:58"},{"dep":"14:01","arr":"14:12"},{"dep":"14:16","arr":"14:27"},{"dep":"14:31","arr":"14:42"},{"dep":"14:47","arr":"14:58"},{"dep":"15:01","arr":"15:12"},{"dep":"15:16","arr":"15:27"},{"dep":"15:31","arr":"15:42"},{"dep":"15:47","arr":"15:58"},{"dep":"16:01","arr":"16:12"},{"dep":"16:16","arr":"16:27"},{"dep":"16:31","arr":"16:42"},{"dep":"16:47","arr":"16:58"},{"dep":"17:01","arr":"17:12"},{"dep":"17:16","arr":"17:27"},{"dep":"17:32","arr":"17:43"},{"dep":"17:47","arr":"17:58"},{"dep":"18:02","arr":"18:13"},{"dep":"18:17","arr":"18:28"},{"dep":"18:32","arr":"18:43"},{"dep":"18:42","arr":"18:53"},{"dep":"18:52","arr":"19:03"},{"dep":"19:02","arr":"19:13"},{"dep":"19:12","arr":"19:23"},{"dep":"19:22","arr":"19:33"},{"dep":"19:32","arr":"19:43"},{"dep":"19:42","arr":"19:53"},{"dep":"19:52","arr":"20:03"},{"dep":"20:02","arr":"20:13"},{"dep":"20:12","arr":"20:23"},{"dep":"20:22","arr":"20:33"},{"dep":"20:32","arr":"20:43"},{"dep":"20:42","arr":"20:53"},{"dep":"20:52","arr":"21:03"},{"dep":"21:02","arr":"21:13"},{"dep":"21:21","arr":"21:32"},{"dep":"21:41","arr":"21:52"},{"dep":"22:01","arr":"22:12"},{"dep":"22:19","arr":"22:30"},{"dep":"22:39","arr":"22:50"},{"dep":"22:51","arr":"23:02"},{"dep":"23:11","arr":"23:22"},{"dep":"23:31","arr":"23:42"},{"dep":"23:59","arr":"00:10"},{"dep":"00:37","arr":"00:48"}],"saturday":[{"dep":"01:38","arr":"01:49"},{"dep":"03:08","arr":"03:19"},{"dep":"04:23","arr":"04:34"},{"dep":"05:08","arr":"05:19"},{"dep":"05:39","arr":"05:50"},{"dep":"06:09","arr":"06:20"},{"dep":"06:31","arr":"06:42"},{"dep":"06:51","arr":"07:02"},{"dep":"07:11","arr":"07:22"},{"dep":"07:31","arr":"07:42"},{"dep":"07:46","arr":"07:57"},{"dep":"08:01","arr":"08:12"},{"dep":"08:16","arr":"08:27"},{"dep":"08:31","arr":"08:42"},{"dep":"08:46","arr":"08:57"},{"dep":"09:01","arr":"09:12"},{"dep":"09:16","arr":"09:27"},{"dep":"09:31","arr":"09:42"},{"dep":"09:46","arr":"09:57"},{"dep":"10:01","arr":"10:12"},{"dep":"10:16","arr":"10:27"},{"dep":"10:31","arr":"10:42"},{"dep":"10:46","arr":"10:57"},{"dep":"11:01","arr":"11:12"},{"dep":"11:16","arr":"11:27"},{"dep":"11:31","arr":"11:42"},{"dep":"11:46","arr":"11:57"},{"dep":"12:01","arr":"12:12"},{"dep":"12:16","arr":"12:27"},{"dep":"12:31","arr":"12:42"},{"dep":"12:46","arr":"12:57"},{"dep":"13:01","arr":"13:12"},{"dep":"13:16","arr":"13:27"},{"dep":"13:31","arr":"13:42"},{"dep":"13:51","arr":"14:02"},{"dep":"14:11","arr":"14:22"},{"dep":"14:31","arr":"14:42"},{"dep":"14:51","arr":"15:02"},{"dep":"15:11","arr":"15:22"},{"dep":"15:31","arr":"15:42"},{"dep":"15:51","arr":"16:02"},{"dep":"16:11","arr":"16:22"},{"dep":"16:31","arr":"16:42"},{"dep":"16:51","arr":"17:02"},{"dep":"17:11","arr":"17:22"},{"dep":"17:31","arr":"17:42"},{"dep":"17:51","arr":"18:02"},{"dep":"18:11","arr":"18:22"},{"dep":"18:31","arr":"18:42"},{"dep":"18:51","arr":"19:02"},{"dep":"19:11","arr":"19:22"},{"dep":"19:31","arr":"19:42"},{"dep":"19:51","arr":"20:02"},{"dep":"20:11","arr":"20:22"},{"dep":"20:31","arr":"20:42"},{"dep":"20:51","arr":"21:02"},{"dep":"21:11","arr":"21:22"},{"dep":"21:31","arr":"21:42"},{"dep":"22:07","arr":"22:18"},{"dep":"22:27","arr":"22:38"},{"dep":"22:57","arr":"23:08"},{"dep":"23:27","arr":"23:38"},{"dep":"23:57","arr":"00:08"},{"dep":"00:27","arr":"00:38"}],"sunday":[{"dep":"00:40","arr":"00:51","noHolidays":true},{"dep":"03:51","arr":"04:02"},{"dep":"04:54","arr":"05:05"},{"dep":"06:09","arr":"06:20"},{"dep":"06:59","arr":"07:10"},{"dep":"07:34","arr":"07:45"},{"dep":"08:04","arr":"08:15"},{"dep":"08:34","arr":"08:45"},{"dep":"09:04","arr":"09:15"},{"dep":"09:34","arr":"09:45"},{"dep":"10:04","arr":"10:15"},{"dep":"10:34","arr":"10:45"},{"dep":"11:04","arr":"11:15"},{"dep":"11:34","arr":"11:45"},{"dep":"12:04","arr":"12:15"},{"dep":"12:34","arr":"12:45"},{"dep":"13:04","arr":"13:15"},{"dep":"13:34","arr":"13:45"},{"dep":"14:04","arr":"14:15"},{"dep":"14:34","arr":"14:45"},{"dep":"15:04","arr":"15:15"},{"dep":"15:34","arr":"15:45"},{"dep":"16:04","arr":"16:15"},{"dep":"16:34","arr":"16:45"},{"dep":"17:04","arr":"17:15"},{"dep":"17:34","arr":"17:45"},{"dep":"18:04","arr":"18:15"},{"dep":"18:34","arr":"18:45"},{"dep":"19:04","arr":"19:15"},{"dep":"19:34","arr":"19:45"},{"dep":"20:04","arr":"20:15"},{"dep":"20:34","arr":"20:45"},{"dep":"21:04","arr":"21:15"},{"dep":"21:34","arr":"21:45"},{"dep":"22:04","arr":"22:15"},{"dep":"22:34","arr":"22:45"},{"dep":"23:04","arr":"23:15"},{"dep":"23:34","arr":"23:45"},{"dep":"00:14","arr":"00:25"}]},"toLemos":{"weekday":[{"dep":"01:00","arr":"01:09"},{"dep":"02:40","arr":"02:49"},{"dep":"03:35","arr":"03:44"},{"dep":"04:20","arr":"04:29"},{"dep":"04:35","arr":"04:44"},{"dep":"05:00","arr":"05:09"},{"dep":"05:14","arr":"05:23"},{"dep":"05:24","arr":"05:33"},{"dep":"05:34","arr":"05:43"},{"dep":"05:44","arr":"05:53"},{"dep":"05:54","arr":"06:03"},{"dep":"06:04","arr":"06:13"},{"dep":"06:14","arr":"06:23"},{"dep":"06:23","arr":"06:32"},{"dep":"06:31","arr":"06:40"},{"dep":"06:39","arr":"06:48"},{"dep":"06:47","arr":"06:56"},{"dep":"06:55","arr":"07:04"},{"dep":"07:03","arr":"07:12"},{"dep":"07:11","arr":"07:20"},{"dep":"07:19","arr":"07:28"},{"dep":"07:27","arr":"07:36"},{"dep":"07:35","arr":"07:44"},{"dep":"07:47","arr":"07:56"},{"dep":"07:57","arr":"08:06"},{"dep":"08:07","arr":"08:16"},{"dep":"08:17","arr":"08:26"},{"dep":"08:27","arr":"08:36"},{"dep":"08:37","arr":"08:46"},{"dep":"08:47","arr":"08:56"},{"dep":"08:57","arr":"09:06"},{"dep":"09:07","arr":"09:16"},{"dep":"09:22","arr":"09:31"},{"dep":"09:39","arr":"09:48"},{"dep":"09:59","arr":"10:08"},{"dep":"10:15","arr":"10:24"},{"dep":"10:30","arr":"10:39"},{"dep":"10:45","arr":"10:54"},{"dep":"11:00","arr":"11:09"},{"dep":"11:15","arr":"11:24"},{"dep":"11:30","arr":"11:39"},{"dep":"11:45","arr":"11:54"},{"dep":"12:00","arr":"12:09"},{"dep":"12:15","arr":"12:24"},{"dep":"12:30","arr":"12:39"},{"dep":"12:45","arr":"12:54"},{"dep":"13:00","arr":"13:09"},{"dep":"13:15","arr":"13:24"},{"dep":"13:30","arr":"13:39"},{"dep":"13:45","arr":"13:54"},{"dep":"14:00","arr":"14:09"},{"dep":"14:15","arr":"14:24"},{"dep":"14:30","arr":"14:39"},{"dep":"14:45","arr":"14:54"},{"dep":"15:00","arr":"15:09"},{"dep":"15:15","arr":"15:24"},{"dep":"15:30","arr":"15:39"},{"dep":"15:45","arr":"15:54"},{"dep":"16:00","arr":"16:09"},{"dep":"16:15","arr":"16:24"},{"dep":"16:30","arr":"16:39"},{"dep":"16:45","arr":"16:54"},{"dep":"17:00","arr":"17:09"},{"dep":"17:10","arr":"17:19"},{"dep":"17:20","arr":"17:29"},{"dep":"17:30","arr":"17:39"},{"dep":"17:40","arr":"17:49"},{"dep":"17:50","arr":"17:59"},{"dep":"18:00","arr":"18:09"},{"dep":"18:10","arr":"18:19"},{"dep":"18:20","arr":"18:29"},{"dep":"18:30","arr":"18:39"},{"dep":"18:40","arr":"18:49"},{"dep":"18:50","arr":"18:59"},{"dep":"19:00","arr":"19:09"},{"dep":"19:10","arr":"19:19"},{"dep":"19:20","arr":"19:29"},{"dep":"19:30","arr":"19:39"},{"dep":"19:40","arr":"19:49"},{"dep":"19:50","arr":"19:59"},{"dep":"20:00","arr":"20:09"},{"dep":"20:15","arr":"20:24"},{"dep":"20:30","arr":"20:39"},{"dep":"20:45","arr":"20:54"},{"dep":"21:00","arr":"21:09"},{"dep":"21:20","arr":"21:29"},{"dep":"21:40","arr":"21:49"},{"dep":"22:00","arr":"22:09"},{"dep":"22:20","arr":"22:29"},{"dep":"22:40","arr":"22:49"},{"dep":"23:06","arr":"23:15"},{"dep":"23:50","arr":"23:59"}],"saturday":[{"dep":"01:00","arr":"01:09"},{"dep":"02:40","arr":"02:49"},{"dep":"03:35","arr":"03:44"},{"dep":"04:40","arr":"04:49"},{"dep":"05:00","arr":"05:09"},{"dep":"05:20","arr":"05:29"},{"dep":"05:40","arr":"05:49"},{"dep":"06:00","arr":"06:09"},{"dep":"06:15","arr":"06:24"},{"dep":"06:30","arr":"06:39"},{"dep":"06:45","arr":"06:54"},{"dep":"07:00","arr":"07:09"},{"dep":"07:15","arr":"07:24"},{"dep":"07:30","arr":"07:39"},{"dep":"07:45","arr":"07:54"},{"dep":"08:00","arr":"08:09"},{"dep":"08:15","arr":"08:24"},{"dep":"08:30","arr":"08:39"},{"dep":"08:45","arr":"08:54"},{"dep":"09:00","arr":"09:09"},{"dep":"09:15","arr":"09:24"},{"dep":"09:30","arr":"09:39"},{"dep":"09:45","arr":"09:54"},{"dep":"10:00","arr":"10:09"},{"dep":"10:15","arr":"10:24"},{"dep":"10:30","arr":"10:39"},{"dep":"10:45","arr":"10:54"},{"dep":"11:00","arr":"11:09"},{"dep":"11:15","arr":"11:24"},{"dep":"11:30","arr":"11:39"},{"dep":"11:45","arr":"11:54"},{"dep":"12:00","arr":"12:09"},{"dep":"12:20","arr":"12:29"},{"dep":"12:40","arr":"12:49"},{"dep":"13:00","arr":"13:09"},{"dep":"13:20","arr":"13:29"},{"dep":"13:40","arr":"13:49"},{"dep":"14:00","arr":"14:09"},{"dep":"14:20","arr":"14:29"},{"dep":"14:40","arr":"14:49"},{"dep":"15:00","arr":"15:09"},{"dep":"15:20","arr":"15:29"},{"dep":"15:40","arr":"15:49"},{"dep":"16:00","arr":"16:09"},{"dep":"16:20","arr":"16:29"},{"dep":"16:40","arr":"16:49"},{"dep":"17:00","arr":"17:09"},{"dep":"17:20","arr":"17:29"},{"dep":"17:40","arr":"17:49"},{"dep":"18:00","arr":"18:09"},{"dep":"18:20","arr":"18:29"},{"dep":"18:40","arr":"18:49"},{"dep":"19:00","arr":"19:09"},{"dep":"19:20","arr":"19:29"},{"dep":"19:40","arr":"19:49"},{"dep":"20:00","arr":"20:09"},{"dep":"20:23","arr":"20:32"},{"dep":"20:53","arr":"21:02"},{"dep":"21:23","arr":"21:32"},{"dep":"21:53","arr":"22:02"},{"dep":"22:23","arr":"22:32"},{"dep":"22:53","arr":"23:02"},{"dep":"23:11","arr":"23:20"},{"dep":"23:50","arr":"23:59"}],"sunday":[{"dep":"01:00","arr":"01:09"},{"dep":"04:25","arr":"04:34"},{"dep":"05:15","arr":"05:24"},{"dep":"06:00","arr":"06:09"},{"dep":"06:30","arr":"06:39"},{"dep":"07:00","arr":"07:09"},{"dep":"07:30","arr":"07:39"},{"dep":"08:00","arr":"08:09"},{"dep":"08:30","arr":"08:39"},{"dep":"09:00","arr":"09:09"},{"dep":"09:30","arr":"09:39"},{"dep":"10:00","arr":"10:09"},{"dep":"10:30","arr":"10:39"},{"dep":"11:00","arr":"11:09"},{"dep":"11:30","arr":"11:39"},{"dep":"12:00","arr":"12:09"},{"dep":"12:30","arr":"12:39"},{"dep":"13:00","arr":"13:09"},{"dep":"13:30","arr":"13:39"},{"dep":"14:00","arr":"14:09"},{"dep":"14:30","arr":"14:39"},{"dep":"15:00","arr":"15:09"},{"dep":"15:30","arr":"15:39"},{"dep":"16:00","arr":"16:09"},{"dep":"16:30","arr":"16:39"},{"dep":"17:00","arr":"17:09"},{"dep":"17:30","arr":"17:39"},{"dep":"18:00","arr":"18:09"},{"dep":"18:30","arr":"18:39"},{"dep":"19:00","arr":"19:09"},{"dep":"19:30","arr":"19:39"},{"dep":"20:00","arr":"20:09"},{"dep":"20:30","arr":"20:39"},{"dep":"21:00","arr":"21:09"},{"dep":"21:30","arr":"21:39"},{"dep":"22:00","arr":"22:09"},{"dep":"22:40","arr":"22:49"},{"dep":"23:50","arr":"23:59"}]}};
+
+    const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const MONTH_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    function detectTodayType(date) {
+      const d = date.getDay();
+      if (d === 0) return 'sunday';
+      if (d === 6) return 'saturday';
+      return 'weekday';
+    }
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getServiceMin(item, idx, list) {
+      const m = toMin(item.dep);
+      // Night-closing trains (00:xx at the end of the table) belong to end of service day
+      if (idx === list.length - 1 && m < 120) {
+        return m + 1440;
+      }
+      return m;
+    }
+
+    function getDuration(dep, arr) {
+      let diff = toMin(arr) - toMin(dep);
+      if (diff < 0) diff += 1440;
+      return diff;
+    }
+
+    function matchesPeriod(dep, period) {
+      if (period === 'all') return true;
+      const h = Number(dep.split(':')[0]);
+      if (period === 'morning') return h >= 1 && h < 12;
+      if (period === 'afternoon') return h >= 12 && h < 19;
+      if (period === 'night') return h >= 19 || h === 0;
+      return true;
+    }
+
+    const nowInit = new Date();
+    const DIR_META = {
+      toLacroze: {
+        headerTitle: 'Estación El Libertador → Federico Lacroze',
+        nextTitle: 'Próximo tren desde El Libertador',
+        caption: 'Pasa por El Libertador · Llega a F. Lacroze',
+        duration: 'Viaje: 11 min',
+        dirLabel: 'Sentido: A Federico Lacroze',
+        thDep: 'El Libertador',
+        thArr: 'Federico Lacroze'
+      },
+      toLemos: {
+        headerTitle: 'Federico Lacroze → Estación El Libertador',
+        nextTitle: 'Próximo tren desde Federico Lacroze',
+        caption: 'Sale de F. Lacroze · Llega a El Libertador',
+        duration: 'Viaje: 9 min',
+        dirLabel: 'Sentido: A Gral. Lemos',
+        thDep: 'Federico Lacroze',
+        thArr: 'El Libertador'
+      }
+    };
+
+    const state = {
+      direction: 'toLacroze',
+      dayType: detectTodayType(nowInit),
+      period: 'all',
+      search: '',
+      hidePast: true
+    };
+
+    const dirBtns = document.querySelectorAll('.dir-btn');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const periodBtns = document.querySelectorAll('.pill-btn');
+    const searchInput = document.getElementById('searchInput');
+    const hidePastToggle = document.getElementById('hidePastToggle');
+
+    function syncControls() {
+      dirBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dir === state.direction);
+      });
+      tabBtns.forEach(btn => {
+        const active = btn.dataset.day === state.dayType;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      periodBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === state.period);
+      });
+      hidePastToggle.checked = state.hidePast;
+    }
+
+    function formatCountdown(diffMin) {
+      if (diffMin <= 0) return 'Sale ahora';
+      if (diffMin < 60) return `En ${diffMin} min`;
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      return m === 0 ? `En ${h} h` : `En ${h} h ${m} min`;
+    }
+
+    function render() {
+      const now = new Date();
+      const todayType = detectTodayType(now);
+      const isViewingToday = state.dayType === todayType;
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      // Clock
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = `${hh}:${mm} hs`;
+      document.getElementById('todayLabel').textContent =
+        `${DAY_NAMES[now.getDay()]} ${now.getDate()} de ${MONTH_NAMES[now.getMonth()]}`;
+
+      const meta = DIR_META[state.direction];
+      const currentSchedule = SCHEDULES[state.direction];
+      document.getElementById('headerTitle').textContent = meta.headerTitle;
+      document.getElementById('nextDuration').textContent = meta.duration;
+      document.getElementById('nextCaption').textContent = meta.caption;
+      document.getElementById('tableDirLabel').textContent = meta.dirLabel;
+      document.getElementById('thDep').textContent = meta.thDep;
+      document.getElementById('thArr').textContent = meta.thArr;
+      document.getElementById('sub-weekday').textContent = `${currentSchedule.weekday.length} trenes`;
+      document.getElementById('sub-saturday').textContent = `${currentSchedule.saturday.length} trenes`;
+      document.getElementById('sub-sunday').textContent = `${currentSchedule.sunday.length} trenes`;
+
+      const list = currentSchedule[state.dayType] || [];
+      const enriched = list.map((item, idx) => ({
+        ...item,
+        idx,
+        serviceMin: getServiceMin(item, idx, list),
+        dur: getDuration(item.dep, item.arr)
+      }));
+
+      // Find next train index
+      let nextIdx = -1;
+      if (isViewingToday) {
+        const found = enriched.find(t => t.serviceMin >= nowMin);
+        if (found) nextIdx = found.idx;
+      }
+
+      // Update Next Train card
+      const nextCardTitle = document.getElementById('nextCardTitle');
+      const nextDepEl = document.getElementById('nextDep');
+      const nextArrEl = document.getElementById('nextArr');
+      const nextCountdownEl = document.getElementById('nextCountdown');
+      const upcomingStrip = document.getElementById('upcomingStrip');
+
+      if (!isViewingToday) {
+        const first = enriched[0];
+        nextCardTitle.textContent = 'Primer tren del día seleccionado';
+        nextDepEl.textContent = first ? first.dep : '--:--';
+        nextArrEl.textContent = first ? first.arr : '--:--';
+        nextCountdownEl.textContent = 'Otro día';
+        nextCountdownEl.classList.remove('soon');
+        const nextThree = enriched.slice(1, 4);
+        upcomingStrip.innerHTML = nextThree.length
+          ? '<span>Siguientes:</span>' + nextThree.map(t => `<span class="upcoming-chip">${t.dep} → ${t.arr}</span>`).join('')
+          : '';
+      } else if (nextIdx !== -1) {
+        const nextTrain = enriched[nextIdx];
+        const diff = nextTrain.serviceMin - nowMin;
+        nextCardTitle.textContent = meta.nextTitle;
+        nextDepEl.textContent = nextTrain.dep;
+        nextArrEl.textContent = nextTrain.arr;
+        nextCountdownEl.textContent = formatCountdown(diff);
+        nextCountdownEl.classList.toggle('soon', diff <= 10);
+
+        const following = enriched.slice(nextIdx + 1, nextIdx + 4);
+        upcomingStrip.innerHTML = following.length
+          ? '<span>Luego:</span>' + following.map(t => `<span class="upcoming-chip">${t.dep} → ${t.arr}</span>`).join('')
+          : '<span>Último tren del servicio.</span>';
+      } else {
+        nextCardTitle.textContent = 'Servicio finalizado por hoy';
+        const first = enriched[0];
+        nextDepEl.textContent = first ? first.dep : '--:--';
+        nextArrEl.textContent = first ? first.arr : '--:--';
+        nextCountdownEl.textContent = 'Sin más trenes hoy';
+        nextCountdownEl.classList.remove('soon');
+        upcomingStrip.innerHTML = '<span>Mirá el primer servicio de la jornada en la tabla.</span>';
+      }
+
+      // Filter table
+      const q = state.search.trim();
+      const filtered = enriched.filter(t => {
+        if (!matchesPeriod(t.dep, state.period)) return false;
+        if (q && !t.dep.includes(q) && !t.arr.includes(q)) return false;
+        if (isViewingToday && state.hidePast && t.serviceMin < nowMin) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('scheduleBody');
+      const emptyState = document.getElementById('emptyState');
+      document.getElementById('countLabel').textContent =
+        `Mostrando ${filtered.length} de ${enriched.length} trenes`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = filtered.map(t => {
+        const isPast = isViewingToday && t.serviceMin < nowMin;
+        const isNext = isViewingToday && t.idx === nextIdx;
+        const rowClass = isNext ? 'is-next' : (isPast ? 'is-past' : '');
+        const nextBadge = isNext ? '<span class="tag tag-next">Próximo</span>' : '';
+        const holidayBadge = t.noHolidays ? '<span class="tag tag-holiday"># No corre feriados</span>' : '';
+        return `
+          <tr class="${rowClass}">
+            <td class="dep-cell">${t.dep}${nextBadge}</td>
+            <td>${t.arr}</td>
+            <td>${t.dur} min${holidayBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    dirBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.direction = btn.dataset.dir;
+        syncControls();
+        render();
+      });
+    });
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dayType = btn.dataset.day;
+        const isToday = state.dayType === detectTodayType(new Date());
+        state.hidePast = isToday;
+        syncControls();
+        render();
+      });
+    });
+
+    periodBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.period = btn.dataset.period;
+        syncControls();
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      render();
+    });
+
+    hidePastToggle.addEventListener('change', () => {
+      state.hidePast = hidePastToggle.checked;
+      render();
+    });
+
+    syncControls();
+    render();
+    setInterval(render, 15000);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => {
+          console.warn('No se pudo registrar el service worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
